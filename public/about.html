@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<title>About Noraz · Khushi Fitness Club</title>
+<meta name="description" content="Meet Noraz, the athlete and realtor who founded Khushi Fitness Club in Parkview City.">
+<link rel="icon" href="/khushi-logo.svg">
+<link rel="preload" as="font" href="/anton.woff2" type="font/woff2" crossorigin>
+<link rel="preload" as="image" href="/noraz.jpg">
+<link rel="stylesheet" href="/home.css">
+<script src="/home.js" defer></script>
+</head>
+<body id="top">
+<div class="rep-loader" role="status" aria-label="Loading Khushi Fitness" hidden>
+ <img src="/khushi-logo.svg" alt="Khushi Fitness Club" width="164" height="164">
+ <div class="load-track" aria-hidden="true"><div class="load-fill"></div>
+ <svg viewBox="0 0 80 80" class="rolling-weight">
+  <g fill="white">
+   <rect x="5" y="36" width="70" height="8" rx="4"/>
+   <rect x="17" y="16" width="11" height="48" rx="4"/>
+   <rect x="52" y="16" width="11" height="48" rx="4"/>
+   <rect x="7" y="25" width="7" height="30" rx="3"/>
+   <rect x="66" y="25" width="7" height="30" rx="3"/>
+  </g>
+  <path stroke="#ff591c" opacity=".6" stroke-width="1.4" d="M34 37v6m4-6v6m4-6v6m4-6v6"/>
+ </svg></div>
+</div>
+<script>
+{
+ const loader=document.querySelector('.rep-loader');
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const start=performance.now();
+ let ready=false,finish=0,from=0;
+ loader.hidden=false;
+ window.addEventListener('load',()=>{ready=true},{once:true});
+ window.addEventListener('pageshow',event=>{if(event.persisted)loader.remove()});
+ function animateLoad(now){
+   if(!loader.isConnected)return;
+   const elapsed=Math.max(0,now-start);
+   let progress=.92*(1-Math.exp(-elapsed/1100));
+   if(!finish && ((ready && elapsed>=1700)||elapsed>=7400)){
+     finish=now;
+     from=progress;
+   }
+   if(finish)progress=from+(1-from)*(1-Math.pow(1-Math.min(1,(now-finish)/420),2));
+   loader.style.setProperty('--progress',reduced?0.5:progress);
+   if((reduced && ready)||progress>=1){
+     loader.classList.add('loaded');
+     setTimeout(()=>loader.remove(),reduced?0:460);
+   }else requestAnimationFrame(animateLoad);
+ }
+ requestAnimationFrame(animateLoad);
+}
+</script>
+<svg width="0" height="0" class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+ <defs>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h18M13 4l8 8-8 8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="spark" viewBox="0 0 100 100"><path fill="currentColor" d="M50 0 54 40 83 19 61 46 100 50 61 54 83 81 54 60 50 100 46 60 17 81 39 54 0 50 39 46 17 19 46 40Z"/></symbol>
+ </defs>
+</svg>
+<header>
+ <a class="brand" href="/home" aria-label="Khushi Fitness home"><span class="mark"><img src="/khushi-logo.svg" alt=""></span>Khushi Fitness</a>
+ <nav id="nav" aria-label="Main navigation"><a class="mobile-home" href="/home">Home</a>
+  <a aria-current="page" href="/about">About</a><a href="/home#training">Training</a><a href="/home#club">The Club</a><a href="/home#memberships">Memberships</a><a href="/contact">Contact</a>
+ <a class="mobile-join" href="https://wa.me/923007539606">Join today ↗</a></nav>
+ <a class="cta" href="https://wa.me/923007539606">Join today <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+ <button class="hamburger" aria-expanded="false" aria-label="Toggle navigation" aria-controls="nav">Khushi Fitness</button>
+</header>
+<main class="inside-page">
+<section class="split">
+ <div class="story"><p class="eyebrow">Our founder</p>
+ <h1>Meet<br><em>Noraz.</em></h1>
+ <p>Meet the realtor and bodybuilder who brought Khushi Fitness Club to his neighborhood in Parkview City.</p>
+ <button class="cta" id="read-story" aria-controls="founder-story" aria-expanded="false">Read his story</button></div>
+ <div class="founder-card"><div class="turn">
+ <figure class="portrait"><img src="/noraz.jpg" alt="Noraz, founder of Khushi Fitness Club"><figcaption>Noraz <span>Founder & owner</span></figcaption></figure>
+ <article id="founder-story" inert>
+ <h2>A gym close<br><em>to home.</em></h2>
+ <p>Noraz first picked up weights at 15. As bodybuilding became part of his life, he began to dream of opening a gym of his own.</p>
+ <p>His work as a realtor taught him to notice what makes a neighborhood feel like home. For Noraz, one thing was missing in Parkview City. There was nowhere nearby to train.</p>
+ <p>So he opened Khushi Fitness Club, a place where neighbors could walk in for their first workout or keep building on years of training.</p>
+ <button class="cta" id="return-portrait">Back to portrait ↶</button>
+ </article></div></div>
+</section>
+<section class="wayfinding wrap motion-block" id="visit">
+ <div><p class="eyebrow">Find the club</p><h2>Ozone Heights<br><em>Parkview City</em></h2>
+ <p>Head up to the third floor for Khushi Fitness Club.</p>
+ <div class="visit-actions"><a class="cta" href="https://www.google.com/maps/search/?api=1&amp;query=Ozone+Heights+Parkview+City">Open Google Maps ↗</a></div></div>
+ <svg viewBox="0 0 560 360" role="img" aria-label="Ozone Heights illustration with Khushi Fitness on the third floor of the center building">
+<defs>
+<pattern id="win" width="32" height="38" patternUnits="userSpaceOnUse"><rect width="32" height="38" fill="#e7c5ac"/><rect x="3" y="4" width="26" height="28" fill="#b9957c"/><path d="M4 30L28 5H4" fill="#d3af95"/></pattern>
+<g id="tower"><rect width="131" height="186" fill="url(#win)"/><path fill="#bc9377" d="M131 0l29 14v172h-29z"/><path d="M-4 0h139M-4 75h139M-4 145h139" stroke="#ffebde" stroke-width="7"/></g>
+<g id="row"><rect width="190" height="34" fill="#fff8ef"/><rect x="6" y="3" width="178" height="28" fill="#71584a"/><path d="M7 29L39 4h29L36 29M117 29l32-25h29l-32 25" fill="#957866"/><path d="M38 3v28M76 3v28M114 3v28M152 3v28" stroke="#f5d7c1" stroke-width="4"/></g>
+</defs>
+<circle cx="280" cy="187" r="160" fill="#ffe1ce"/>
+<use href="#tower" transform="translate(24 129)"/><use href="#tower" transform="translate(534 315) scale(-1 .83) translate(0 -186)"/>
+<path fill="#b48868" d="M372 62l36 18v235h-36z"/><rect x="182" y="62" width="192" height="253" fill="#efd1b7"/>
+<rect x="175" y="54" width="206" height="36" fill="#47352b"/>
+<text x="278" y="79" fill="white" font-size="20" text-anchor="middle" letter-spacing="2">OZONE HEIGHTS</text>
+<use href="#row" x="183" y="92"/><use href="#row" x="183" y="130"/><use href="#row" x="183" y="192"/><use href="#row" x="183" y="232"/><use href="#row" x="183" y="271"/><rect x="249" y="270" width="60" height="45" fill="#47352b"/><path stroke="#fff4ec" d="M279 270v45"/>
+<g class="floor-sign"><rect x="168" y="160" width="220" height="37" rx="3" fill="#ff591c"/><text x="278" y="187" text-anchor="middle" font-size="24" fill="white" letter-spacing="1">KHUSHI FITNESS</text>
+<path d="M388 177h46l28-40" stroke="#f55b1b" stroke-width="3" fill="none"/><circle cx="462" cy="137" r="5" fill="#f55b1b"/>
+<text x="467" y="122" font-size="24" fill="#c83e07" text-anchor="middle">3RD FLOOR</text></g>
+<path d="M12 316h536" stroke="#ab8063" stroke-width="4" stroke-linecap="round"/></svg></section>
+<section class="ask wrap motion-block" id="ask"><div><p class="eyebrow">Contact us</p><h2>Plan your<br><em>first visit.</em></h2><p>Choose a session and date, then review your request in WhatsApp. The club will confirm your visit.</p></div>
+<form id="inquiry" action="https://wa.me/923007539606" method="get">
+<div class="progress-label" aria-live="polite">Step 1 of 3</div><progress max="3" value="1" aria-label="Visit details"></progress>
+<div class="choice-step" role="group" aria-labelledby="session-question"><h3 id="session-question">Preferred session time</h3>
+<div class="options"><button type="button">Morning</button><button type="button">Afternoon</button><button type="button">Evening</button></div></div>
+<div class="choice-step" role="group" aria-labelledby="gender-question" hidden><h3 id="gender-question">Your gender</h3>
+<div class="options"><button type="button">Male</button><button type="button">Female</button></div></div>
+<label hidden>Preferred date<input type="date" disabled required></label>
+<div class="wizard-actions"><button type="button" hidden>← Back</button><button type="submit" hidden class="cta">Continue to WhatsApp ↗</button></div></form></section>
+<section class="statement closing motion-block train-card"><h2>Train with us.</h2><p>Join the club in Parkview City.</p><button class="cta" id="member">Become a member ↗</button></section>
+</main>
+<dialog id="plans" aria-labelledby="plan-title">
+<button class="circle close" aria-label="Close">×</button>
+<svg class="spark"><use href="#spark"/></svg>
+<h2 id="plan-title">Free training<br>& diet plan</h2>
+<p>Every strong tree starts with a seed. We’re putting down roots for your personal training and diet plan. Coming soon for members.</p>
+<a class="cta" href="https://wa.me/923007539606">Join today ↗</a></dialog>
+<footer id="contact">
+<a href="/home" class="brand"><span class="mark"><img src="/khushi-logo.svg" alt=""></span>Khushi Fitness</a>
+<div><strong>Visit the club</strong><a href="https://www.google.com/maps/search/?api=1&query=Ozone+Heights+Parkview+City">Third floor, Ozone Heights<br>Parkview City ↗</a></div>
+<div><strong>Get in touch</strong><a href="https://wa.me/923007539606">+92 300 7539606</a><a href="mailto:khushifitnessclub.pvc@gmail.com">khushifitnessclub.pvc@gmail.com</a></div>
+<a href="/members">Member portal ↗</a><a class="text-link" href="#top">Back to top ↑</a></footer>
+</body></html>
+
+
+
+
+

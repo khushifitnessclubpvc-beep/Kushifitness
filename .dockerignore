@@ -1,0 +1,12 @@
+.env
+credentials
+data
+node_modules
+*.xlsx
+*.json
+!package.json
+test
+
+.git
+.env.*
+.vercel

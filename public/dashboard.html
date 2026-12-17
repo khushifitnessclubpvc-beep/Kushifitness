@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Khushi Fitness · Dashboard</title>
+    <link href="/dashboard-base.css" rel="stylesheet"><script src="/icons.js"></script><style>
+        .glass-card { background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(25px); border: 1px solid #e5e5e5; border-radius: 28px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05); transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1); cursor: pointer; overflow: hidden; position: relative; }
+        .glass-card:hover { transform: translateY(-5px) scale(1.02); box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1); border-color: #ff5722; }
+        .apple-input { background: #ffffff; border: 1px solid #e5e5e5; border-radius: 14px; padding: 14px 18px; color: #1d1d1f; font-size: 15px; width: 100%; transition: all 0.2s; box-shadow: 0 2px 5px rgba(0,0,0,0.02); }
+        .apple-input:focus { border-color: #ff5722; outline: none; box-shadow: 0 0 0 4px rgba(255, 87, 34, 0.1); cursor: text; }
+        .label-text { color: #000000; font-size: 11px; font-weight: 800; letter-spacing: 0.8px; text-transform: uppercase; margin-bottom: 8px; opacity: 0.7; }
+        
+        #modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.4); backdrop-filter: blur(15px); z-index: 50; display: flex; justify-content: center; align-items: center; opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
+        #modal-overlay.active { opacity: 1; pointer-events: auto; }
+        .modal-content { background: #ffffff; width: 90%; max-width: 650px; max-height: 85vh; border-radius: 32px; padding: 40px; box-shadow: 0 25px 50px rgba(0,0,0,0.25); transform: scale(0.95); transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1); overflow-y: auto; }
+        #modal-overlay.active .modal-content { transform: scale(1); }
+        
+        .prose p { color: #374151; font-size: 16px; line-height: 1.6; margin-bottom: 12px; }
+        .prose h1, .prose h2 { color: #111827; font-weight: 700; margin-top: 20px; margin-bottom: 10px; }
+        .prose strong { color: #ff5722; font-weight: 700; }
+        ::-webkit-scrollbar { width: 0px; } 
+    </style>
+<link rel="icon" href="/khushi-logo.svg"><link rel="stylesheet" href="/systems.css"></head>
+<body data-system="dashboard"  class="selection:bg-orange-500 selection:text-white"><div class="rep-loader" role="status" aria-label="Loading Khushi Fitness" hidden>
+ <img src="/khushi-logo.svg" alt="Khushi Fitness Club" width="164" height="164">
+ <div class="load-track" aria-hidden="true"><div class="load-fill"></div>
+ <svg viewBox="0 0 80 80" class="rolling-weight">
+  <g fill="white">
+   <rect x="5" y="36" width="70" height="8" rx="4"/>
+   <rect x="17" y="16" width="11" height="48" rx="4"/>
+   <rect x="52" y="16" width="11" height="48" rx="4"/>
+   <rect x="7" y="25" width="7" height="30" rx="3"/>
+   <rect x="66" y="25" width="7" height="30" rx="3"/>
+  </g>
+  <path stroke="#ff591c" opacity=".6" stroke-width="1.4" d="M34 37v6m4-6v6m4-6v6m4-6v6"/>
+ </svg></div>
+</div>
+<script>
+{
+ const loader=document.querySelector('.rep-loader');
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const start=performance.now();
+ let ready=false,finish=0,from=0;
+ loader.hidden=false;
+ window.addEventListener('load',()=>{ready=true},{once:true});
+ window.addEventListener('pageshow',event=>{if(event.persisted)loader.remove()});
+ function animateLoad(now){
+   if(!loader.isConnected)return;
+   const elapsed=Math.max(0,now-start);
+   let progress=.92*(1-Math.exp(-elapsed/1100));
+   if(!finish && ((ready && elapsed>=1700)||elapsed>=7400)){
+     finish=now;
+     from=progress;
+   }
+   if(finish)progress=from+(1-from)*(1-Math.pow(1-Math.min(1,(now-finish)/420),2));
+   loader.style.setProperty('--progress',reduced?0.5:progress);
+   if((reduced && ready)||progress>=1){
+     loader.classList.add('loaded');
+     setTimeout(()=>loader.remove(),reduced?0:460);
+   }else requestAnimationFrame(animateLoad);
+ }
+ requestAnimationFrame(animateLoad);
+}
+</script><div class="sys-header"><a class="sys-brand" href="/home"><span><img src="/khushi-logo.svg" alt=""></span>Khushi Fitness</a><div class="sys-links"><a href="/">Dashboard</a><a href="/manage">Operations</a><a href="/attendance">Attendance</a><a href="/signup">Signup ↗</a></div><details class="sys-menu"><summary>Khushi Fitness</summary><div><a href="/">Dashboard</a><a href="/manage">Operations</a><a href="/attendance">Attendance</a><a href="/signup">Signup ↗</a><a href="/home">Club website ↗</a></div></details></div>
+
+    
+    <div class="max-w-7xl mx-auto p-4 md:p-6 min-h-screen flex flex-col">
+        
+        <!-- Header -->
+        <div class="sys-heading"><div><div class="sys-overline">Staff workspace</div><h1>Club <em>dashboard.</em></h1></div><div class="sync-area"><span id="connection-status">CONNECTING</span><button onclick="fetchData()" class="bg-white hover:bg-gray-50 text-black border border-gray-200 transition px-5 py-2.5 rounded-full text-sm font-bold flex items-center gap-2 shadow-sm hover:shadow-md cursor-pointer w-full md:w-auto justify-center">
+                <i data-lucide="refresh-cw" class="w-4 h-4 text-orange-600"></i> Sync Data
+            </button>
+        </div></div>
+        <section class="glass-card directory">
+          <div class="sys-overline">Member portal · Supabase</div>
+          <h2>Member directory</h2>
+          <div class="dir-tools"><input class="apple-input" id="dir-query" type="search" placeholder="Search name, email or KF number" aria-label="Find a member"><button id="dir-refresh">Refresh</button></div>
+          <p id="dir-status" role="status"></p><div id="dir-list"></div>
+          <dialog id="dir-profile" aria-label="Member profile"><form method="dialog"><button>Close ×</button></form><article></article></dialog>
+        </section>
+        <script src="/portal-admin.js" defer></script>
+        <!-- New Entry Bar -->
+        <div class="glass-card p-4 md:p-6 mb-8 flex flex-col lg:flex-row gap-4 items-center bg-white/80 relative z-20">
+            <div class="w-full lg:w-auto min-w-[140px]">
+                <!-- Updated Select to change category options based on type -->
+                <select id="inputType" class="apple-input font-bold cursor-pointer" onchange="updateCategories()">
+                    <option value="Income">INCOME</option>
+                    <option value="Expense">EXPENSE</option>
+                </select>
+            </div>
+            <input id="inputAmount" type="number" placeholder="Amount (PKR)" class="apple-input font-mono font-medium">
+            <select id="inputCategory" class="apple-input cursor-pointer text-gray-700">
+                <!-- Categories populated by JS -->
+            </select>
+            <input id="inputDesc" type="text" placeholder="Description (Optional)" class="apple-input">
+            
+            <button id="saveBtn" onclick="saveTransaction()" class="w-full lg:w-auto bg-black hover:bg-gray-900 text-white px-10 py-3.5 rounded-2xl font-bold text-lg transition-all shadow-xl shadow-orange-500/10 flex items-center justify-center gap-2 transform active:scale-95 border-b-4 border-gray-800 active:border-b-0 active:translate-y-1 cursor-pointer">
+                SAVE <i data-lucide="arrow-right" class="w-5 h-5 text-orange-500"></i>
+            </button>
+        </div>
+
+        <!-- MAIN GRID -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 md:gap-8 mb-8">
+            
+            <!-- 1. Financial Card (Curl Man) -->
+            <div class="glass-card p-6 md:p-8 h-72 flex flex-col justify-between group" onclick="openModal('finance')">
+                <div class="stick-container curl-man" style="top: 15px; right: 20px;">
+                    <div class="head"></div><div class="body"></div>
+                    <div class="arm-l"></div>
+                    <div class="arm-r"></div><div class="forearm-r"><div class="dumbbell"></div></div>
+                    <div class="leg-l"></div><div class="leg-r"></div>
+                </div>
+
+                <div>
+                    <div class="flex items-center gap-3 mb-2">
+                        <div class="bg-orange-100 p-2.5 rounded-full"><i data-lucide="pie-chart" class="w-6 h-6 text-orange-600"></i></div>
+                        <p class="label-text mb-0 text-orange-600">FINANCIAL INTELLIGENCE</p>
+                    </div>
+                    <h2 class="text-3xl font-bold text-gray-900 tracking-tight">Financial Summary</h2>
+                </div>
+                <div class="flex justify-between items-end relative">
+                    <div id="summary-preview" class="prose line-clamp-3 text-sm font-medium text-gray-500 max-w-[80%]">Waiting for AI Analysis...</div>
+                    <div class="chart-container line-chart">
+                        <svg viewBox="0 0 50 20"><path d="M0 20 Q 10 10 20 15 T 40 5 T 50 10" /></svg>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. Strategy Card (Pullup Man) -->
+            <div class="glass-card p-6 md:p-8 h-72 flex flex-col justify-between group" onclick="openModal('strategy')">
+                <div class="stick-container pullup-man" style="top: 15px; right: 20px;">
+                    <div class="pullup-bar"></div><div class="head"></div><div class="body"></div>
+                    <div class="arm-l"></div><div class="arm-r"></div>
+                    <div class="leg-l"></div><div class="leg-r"></div>
+                </div>
+
+                <div>
+                    <div class="flex items-center gap-3 mb-2">
+                        <div class="bg-blue-50 p-2.5 rounded-full"><i data-lucide="target" class="w-6 h-6 text-black"></i></div>
+                        <p class="label-text mb-0 text-black">STRATEGIC EXECUTION</p>
+                    </div>
+                    <h2 class="text-3xl font-bold text-gray-900 tracking-tight">Action Plan</h2>
+                </div>
+                <div class="flex justify-between items-end relative">
+                    <div id="strategy-preview" class="prose line-clamp-3 text-sm font-medium text-gray-500 max-w-[80%]">Waiting for Strategy...</div>
+                    <div class="chart-container"><div class="donut-chart"></div></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4 PILLARS -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <!-- Action Pillar (Pushup Man) -->
+            <div class="glass-card p-6 h-48 flex flex-col justify-between" onclick="openModal('strategy')">
+                <div class="stick-container pushup-man" style="top: 15px; right: 15px;">
+                    <div class="head"></div><div class="body"></div><div class="arm"></div><div class="leg"></div>
+                </div>
+                <div class="flex justify-between"><div class="w-12 h-12 rounded-2xl bg-orange-50 flex items-center justify-center text-orange-600"><i data-lucide="alert-circle" class="w-6 h-6"></i></div></div>
+                <div><p class="label-text text-orange-600">PRIORITY ACTION</p><div id="pill-action" class="text-lg font-bold leading-tight text-gray-800 line-clamp-2">Loading...</div></div>
+            </div>
+            
+            <!-- Peak Pillar (Runner) -->
+            <div class="glass-card p-6 h-48 flex flex-col justify-between relative" onclick="openModal('peak')">
+                <div class="runner-track">
+                    <div class="runner"><div class="head"></div><div class="body"></div><div class="leg-l"></div><div class="leg-r"></div><div class="arm-l"></div><div class="arm-r"></div></div>
+                </div>
+                <div class="flex justify-between"><div class="w-12 h-12 rounded-2xl bg-gray-100 flex items-center justify-center text-gray-900"><i data-lucide="clock" class="w-6 h-6 text-orange-600"></i></div></div>
+                <div><p class="label-text text-black">PEAK RUSH</p><div id="pill-peak" class="text-4xl font-black text-gray-900 tracking-tighter">--:--</div></div>
+            </div>
+            
+            <!-- Forecast Pillar (Detective) -->
+            <div class="glass-card p-6 h-48 flex flex-col justify-between relative" onclick="openModal('forecast')">
+                <div class="stick-container detective">
+                    <div class="head"></div><div class="body"></div><div class="leg-l"></div><div class="leg-r"></div>
+                    <div class="arm-r"></div><div class="forearm-r"><div class="glass-handle"></div><div class="glass-lens"></div></div>
+                </div>
+                <div class="flex justify-between"><div class="w-12 h-12 rounded-2xl bg-gray-100 flex items-center justify-center text-gray-900"><i data-lucide="bar-chart-2" class="w-6 h-6 text-orange-600"></i></div></div>
+                <div><p class="label-text text-gray-500">FORECAST</p><div id="pill-forecast" class="text-sm font-bold text-gray-800 line-clamp-2">Loading data...</div></div>
+            </div>
+            
+            <!-- Net Margin Pillar (Money Man) -->
+            <div class="glass-card p-6 h-48 flex flex-col justify-between relative" onclick="openModal('finance')">
+                <div class="stick-container money-man">
+                    <div class="head"></div><div class="body"></div><div class="arm-r"></div><div class="leg-l"></div><div class="leg-r"></div>
+                    <div class="money-stack"><div class="bill"></div></div>
+                </div>
+                <div class="flex justify-between"><div class="w-12 h-12 rounded-2xl bg-green-50 flex items-center justify-center text-green-600"><i data-lucide="sprout" class="w-6 h-6 text-orange-600"></i></div></div>
+                <div><p class="label-text text-green-600">NET MARGIN</p><div id="pill-roi" class="text-4xl font-black text-gray-900 tracking-tighter">0%</div></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL -->
+    <div id="modal-overlay" onclick="closeModal(event)">
+        <div class="modal-content custom-scrollbar">
+            <div class="flex justify-between items-center mb-8 pb-6 border-b border-gray-100">
+                <div class="flex items-center gap-4">
+                    <div class="w-12 h-12 bg-black rounded-full flex items-center justify-center text-white"><i data-lucide="file-text" class="w-6 h-6"></i></div>
+                    <h2 id="modal-title" class="text-2xl font-bold text-gray-900">Report Details</h2>
+                </div>
+                <button onclick="closeModal(event, true)" class="w-10 h-10 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center transition cursor-pointer"><i data-lucide="x" class="w-5 h-5 text-gray-500"></i></button>
+            </div>
+            <div id="modal-body" class="prose max-w-none"></div>
+        </div>
+    </div>
+
+    <script>
+        // --- PRODUCTION CONFIGURATION ---
+        const DASHBOARD_WEBHOOK = "/api/dashboard-data";
+        const ADD_TRANSACTION_WEBHOOK = "/api/add-transaction";
+        let globalData = {}; 
+
+        // Define Category Lists
+        const incomeCategories = ["Membership", "Supplements", "Personal Training", "Other"];
+        const expenseCategories = ["Rent", "Maintenance", "Utilities", "Salary", "Equipment", "Other"];
+
+        lucide.createIcons();
+
+        // Initialize
+        window.addEventListener('load', () => {
+            updateCategories(); // Set initial categories
+            fetchData();
+        });
+
+        // Toggle Categories based on Income/Expense
+        function updateCategories() {
+            const type = document.getElementById('inputType').value;
+            const categorySelect = document.getElementById('inputCategory');
+            categorySelect.innerHTML = ""; // Clear existing
+
+            const options = type === "Income" ? incomeCategories : expenseCategories;
+            
+            options.forEach(cat => {
+                const option = document.createElement("option");
+                option.value = cat;
+                option.text = cat;
+                categorySelect.appendChild(option);
+            });
+        }
+
+        // 1. SAVE TRANSACTION
+        async function saveTransaction() {
+            const btn = document.getElementById('saveBtn');
+            const originalHTML = btn.innerHTML;
+            const amount = document.getElementById('inputAmount').value;
+            if(!amount) return alert("Enter Amount");
+
+            btn.disabled = true;
+            btn.innerHTML = `<i data-lucide="loader-2" class="w-6 h-6 animate-spin text-orange-500"></i> Saving...`;
+            lucide.createIcons();
+
+            try {
+                const response = await fetch(ADD_TRANSACTION_WEBHOOK, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        type: document.getElementById('inputType').value,
+                        Amount: amount,
+                        Category: document.getElementById('inputCategory').value,
+                        Description: document.getElementById('inputDesc').value,
+                        Date: new Date().toISOString()
+                    })
+                });
+
+                if (!response.ok) { const result = await response.json(); throw new Error(result.error || "Save failed"); }
+                btn.classList.remove('bg-black', 'hover:bg-gray-900'); btn.classList.add('bg-green-600');
+                btn.innerHTML = `<i data-lucide="check" class="w-6 h-6 text-white"></i> SAVED!`;
+                lucide.createIcons();
+
+                setTimeout(() => {
+                    btn.classList.add('bg-black', 'hover:bg-gray-900'); btn.classList.remove('bg-green-600');
+                    btn.innerHTML = originalHTML; btn.disabled = false;
+                    document.getElementById('inputAmount').value = ""; document.getElementById('inputDesc').value = "";
+                    fetchData(); 
+                }, 1500);
+
+            } catch (e) { console.error(e); btn.innerHTML = originalHTML; btn.disabled = false; alert(e.message || "Backend connection failed"); }
+        }
+
+        // 2. FETCH DATA
+        async function fetchData() {
+            try {
+                const res = await fetch(DASHBOARD_WEBHOOK);
+                if (!res.ok) { const error = await res.json(); throw new Error(error.error || "Data unavailable"); }
+                const data = await res.json();
+                globalData = data; document.getElementById("connection-status").textContent = "CONNECTED"; 
+
+                // Agent 2 -> Finance Card
+                document.getElementById('summary-preview').innerText = stripMarkdown(data.agent_2_report || "No Data");
+                
+                // Agent 3 -> Strategy Card
+                document.getElementById('strategy-preview').innerText = stripMarkdown(data.agent_3_report || "No Data");
+
+                // Agent 3 -> Action Pillar
+                if(data.agent_3_report) {
+                    const match = data.agent_3_report.match(/- (.*)/);
+                    document.getElementById('pill-action').innerText = match ? match[1] : "Check Report";
+                }
+                // Agent 1 -> Peak Pillar
+                if(data.agent_1_report) {
+                    const match = data.agent_1_report.match(/Peak Time: (.*)/);
+                    document.getElementById('pill-peak').innerText = match ? match[1].split('(')[0] : "--:--";
+                }
+                // Agent 4 -> Forecast Pillar
+                if(data.agent_4_report) {
+                    document.getElementById('pill-forecast').innerText = stripMarkdown(data.agent_4_report).slice(0, 60) + "...";
+                }
+                // KPI -> ROI Pillar
+                if(data.kpi) {
+                    document.getElementById('pill-roi').innerText = data.kpi.margin + "%";
+                }
+            } catch (e) { document.getElementById("connection-status").textContent = "CONNECTION ERROR"; console.warn("Fetch failed"); document.getElementById("summary-preview").innerText = e.message; document.getElementById("strategy-preview").innerText = "Reports unavailable. Check configuration in Operations."; }
+        }
+
+        function openModal(type) {
+            const overlay = document.getElementById('modal-overlay');
+            const title = document.getElementById('modal-title');
+            const body = document.getElementById('modal-body');
+            let content = ""; let header = "";
+
+            if(type === 'finance') { header = "Financial Intelligence"; content = globalData.agent_2_report || "No Data"; }
+            else if (type === 'strategy') { header = "Action Plan"; content = globalData.agent_3_report || "No Data"; }
+            else if (type === 'peak') { header = "Peak Analysis"; content = globalData.agent_1_report || "No Data"; }
+            else if (type === 'forecast') { header = "Forecast"; content = globalData.agent_4_report || "No Data"; }
+
+            title.innerText = header; body.textContent = content; body.style.whiteSpace = "pre-wrap"; overlay.classList.add('active');
+        }
+
+        function closeModal(e, force) { if(force || e.target.id === 'modal-overlay') document.getElementById('modal-overlay').classList.remove('active'); }
+        function stripMarkdown(md) { if(!md) return ""; return md.replace(/[#*`]/g, ''); }
+    </script>
+<footer class="sys-footer"><a class="sys-brand" href="/home"><span><img src="/khushi-logo.svg" alt=""></span>Khushi Fitness</a><a href="/home#visit">Ozone Heights · Third floor · Parkview City</a><a href="/contact">Contact us ↗</a></footer></body>
+</html>
