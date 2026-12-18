@@ -78,11 +78,11 @@ Nothing is deployed, no live Sheets have been changed, and no real messages have
 The public /members page can use Supabase Auth and Postgres independently of the existing staff tools and Google Sheets. Both settings empty means browser-local demo mode. Demo data is never imported into live accounts. Demo numbers are local identifiers. Production portal numbers (KF-10001 and up) are distinct from staff roll numbers and do not verify paid membership.
 
 1. Apply supabase/migrations/202612180001_member_portal.sql once in the project's SQL editor or through Supabase migrations. This creates the private member records with row-level security.
-2. Enable email authentication and allow the exact application callback URL ending in /members in Authentication URL Configuration. For the local preview use http://127.0.0.1:3101/members. Use an HTTPS origin for production. Keep the default magic-link email template.
+2. Enable email authentication and allow the exact application callback URL ending in /members in Authentication URL Configuration. For the local preview use http://127.0.0.1:3101/members. Use an HTTPS origin for production. Enable Confirm email. Keep the confirmation and recovery templates linked to {{ .ConfirmationURL }}.
 3. Set SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY in the server environment. Use only the public sb_publishable_ key. The member configuration endpoint returns these values to browsers. Never use an admin key. Restart the server with the configured environment.
-4. Open /members, request a sign-in email, open the link and complete onboarding. Verify account isolation with two email addresses. If two devices edit concurrently, reload before retrying a conflicting save.
+4. Open /members, create an account, verify the email, sign in with the password and complete onboarding. Verify account isolation with two email addresses. If two devices edit concurrently, reload before retrying a conflicting save.
 
-Each member owns one row with their verified email, full name, member number and personal portal data. Personal check-ins and meal or exercise logs are self-reported. Staff attendance and payments stay separate. The expert-plan button prepares a WhatsApp draft. It never sends automatically.
+Each member owns one row with their verified email, full name, member number and personal portal data. Personal check-ins and meal or exercise logs are self-reported. Staff attendance and payments stay separate. Expert plans remain locked.
 
 The browser module public/supabase-client.js is a locally bundled ESM build of createClient from @supabase/supabase-js. See public/supabase-license.txt.
 
@@ -91,3 +91,11 @@ The browser module public/supabase-client.js is a locally bundled ESM build of c
 Set SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY for email sign-in. Allow the exact /members callback for each deployed origin in Supabase Authentication. Set SUPABASE_SECRET_KEY only in server secrets. This privileged key bypasses row security. The staff dashboard requires ADMIN_PASSWORD and HTTPS in production. Everyone with the staff login can read the directory. The member portal uses the public key with per-user policies. Browser-only demo profiles never sync.
 
 The directory reads club_members independently of the Sheets operations dashboard. Select Refresh to see recent changes. Expert plans are disabled pending Gemini configuration.
+
+### Password accounts and welcome mail
+
+Use /members for portal accounts. The Sheets reception form at /signup remains separate. In Supabase Authentication, enable password signups and email confirmation, require 8 or more characters with lowercase, uppercase, digits and symbols, and configure custom SMTP with the verified club sender. Test signup and recovery with a non-staff email. Existing email-link members can choose Forgot password to set their first password.
+
+Apply 202612180003_member_session_limit.sql after the member table migration. It restricts table access to the current user's original Supabase session for 30 days. The browser also checks age on load, focus and before writes. Clearing browser storage, explicit logout and revoked sessions can require earlier login.
+
+Set GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET and GMAIL_REFRESH_TOKEN on the server for the official Gmail user with gmail.send access. At verification or authenticated portal entry the server checks the bearer token, reads the assigned number under member row security and queues a welcome email once per user in the persistent SQLite job store. Use a single persistent worker and keep the data volume between deployments. Without OAuth settings no welcome message is queued. A later sign-in retries setup. Review failed or uncertain jobs before resending. Passwords never go to the welcome endpoint.

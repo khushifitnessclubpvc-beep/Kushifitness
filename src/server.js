@@ -1,3 +1,4 @@
+import {welcome} from './welcome.js';
 import {readPortal} from './portal-admin.js';
 import {createServer} from 'node:http';
 import {readFile} from 'node:fs/promises';
@@ -57,6 +58,9 @@ export function app(gym,env=process.env) {
       if(path==='/health' && req.method==='GET') return send(200,{status:'ok'});
       if(path==='/api/signup' && req.method==='POST' && env.ENABLE_PUBLIC_SIGNUP!=='true') {
         return send(503,{error:'Online signup is currently unavailable. Please contact reception at khushifitnessclub.pvc@gmail.com.'});
+      }
+      if(path==='/api/member-welcome' && req.method==='POST'){
+        return await welcome(gym,env,req.headers.authorization,send);
       }
       const expected='Basic '+Buffer.from(`${env.ADMIN_USER||'admin'}:${env.ADMIN_PASSWORD}`).toString('base64');
       const publicPage = req.method==='GET' && path==='/signup'; const publicSignup = req.method==='POST' && path==='/api/signup' && env.ENABLE_PUBLIC_SIGNUP==='true'; if(!publicPage && !publicSignup && !same(req.headers.authorization||'',expected)) {res.setHeader('WWW-Authenticate','Basic realm="Khushi Fitness", charset="UTF-8"'); return send(401,{error:'Sign in required'});}

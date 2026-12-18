@@ -52,7 +52,7 @@
 <div class="portal-tools"><button id="guideButton" class="edit">How to use the portal</button><span id="sync" role="status"></span></div>
 <dialog id="guide" aria-labelledby="guideTitle"><div class="sys-overline">Member guide</div><h2 id="guideTitle">Your first week</h2>
 <ol>
-<li><b>Sign in.</b> In the demo, choose a nickname and use sample details. On a connected account, open the sign-in link in your email. Your member number appears beside your profile.</li>
+<li><b>Sign in.</b> In the demo, choose a nickname and use sample details. On a connected account, verify your email once, then sign in with your password. Your member number appears beside your profile.</li>
 <li><b>Build your week.</b> Add your name and email, goals, equipment, days, session times and meal preferences. Review each day before saving.</li>
 <li><b>Check in.</b> Tap Check in today once per gym day. Orange dates mark visits. Use the arrows to change months and select a date to see its log. Your streak counts consecutive days.</li>
 <li><b>Log food.</b> Pick a date, enter the food and calories, and add it. Remove an entry to correct it.</li>
@@ -64,7 +64,12 @@
 <div><div class="sys-overline">Member portal</div><h1>Your daily<br><em>routine.</em></h1>
 <p>Build your training week, choose meals and track every visit.</p>
 <form id="signin" hidden><label for="nickname">Demo profile name</label><input id="nickname" maxlength="36" required placeholder="Choose a nickname" autocomplete="off" pattern=".*\S.*">
-<button class="primary">Sign in to preview ↗</button></form>
+<div id="credentials" hidden>
+<label id="passLabel" for="pass">Password</label><input type="password" id="pass" autocomplete="current-password" required disabled maxlength="128">
+<div id="confirmWrap" hidden><small id="rules">Use at least 8 characters with an uppercase letter, a lowercase letter, a number and a symbol.</small>
+<label for="repeatPass">Confirm password</label><input type="password" id="repeatPass" autocomplete="new-password" required disabled maxlength="128" aria-describedby="rules"></div></div>
+<button type="submit" class="primary">Sign in to preview ↗</button></form>
+<div id="accountActions" hidden><button id="switchMode">Create account</button><button id="forgot">Forgot password?</button><button id="resend" hidden>Resend verification</button></div>
 <p role="status" id="loginMessage"></p><small id="loginNote" hidden>Local demo only. Your profile stays signed in on this browser. Anyone on this device can reopen it by name. Use sample information.</small></div>
 <img src="/sprint.webp" alt="Athlete training in orange"></section>
 <section id="portal" hidden>

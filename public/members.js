@@ -46,16 +46,7 @@ function identity(){
 }
 el('signin').onsubmit=async e=>{
   e.preventDefault();
-  if(cloud){
-    const submit=el('signin').querySelector('button');
-    submit.disabled=true;
-    try{
-      await cloud.login(el('nickname').value.trim());
-      el('loginMessage').textContent='Check your email for a sign-in link. Open it on this device.';
-    }catch{el('loginMessage').textContent='Could not send a link. Check the email and try again later.'}
-    finally{submit.disabled=false}
-    return;
-  }
+  if(cloud)return;
   name=el('nickname').value.trim();
   if(!name)return;
   localStorage.setItem(sessionKey,name);
@@ -473,7 +464,7 @@ async function boot(){
       el('nickname').placeholder='Your email address';
       el('nickname').maxLength=254;
       el('signin').querySelector('label').textContent='Email address';
-      el('signin').querySelector('button').textContent='Email me a sign-in link';
+      if(!cloud.user)cloud.bind();
       document.querySelector('.note').textContent='Personal check-ins are separate from the staff attendance register.';
       if(cloud.user){name=cloud.user.id;data=cloud.state}
     }else throw Error('Invalid configuration');
