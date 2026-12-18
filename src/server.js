@@ -96,6 +96,7 @@ export function app(gym,env=process.env) {
         const renew=path.match(/^\/api\/members\/(\d+)\/renew$/);
         if(renew) return send(200,await gym.renew(renew[1],body));
         if(path==='/api/classes') return send(201,await gym.book(body));
+        if(path==='/api/plans' && env.ENABLE_AI!=='true') return send(403,{error:'AI plans are locked'});
         if(path==='/api/plans') return send(201,await gym.makePlans(body));
         if(path==='/api/reports/refresh') return send(200,await gym.dashboard(true));
         if(path==='/api/reminders/run') return send(200,await gym.reminders());

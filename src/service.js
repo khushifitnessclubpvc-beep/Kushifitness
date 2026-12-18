@@ -39,6 +39,7 @@ export class Gym {
     return {booking:record,notifications:'queued'};
   }
   async makePlans(input) {
+    requireValue(this.env.ENABLE_AI==='true','AI plans are locked');
     const name=text(input.name,'name',100), to=email(input.email);
     requireValue(Number(input.weight)>0 && Number(input.weight)<500,'Invalid weight');
     requireValue(Number(input.height)>0 && Number(input.height)<300,'Invalid height');
@@ -56,7 +57,7 @@ export class Gym {
     return {id,diet,workout,notifications:'queued'};
   }
   async dashboard(force=false) {
-    const saved=await this.store.get('reports');
+    const saved=this.env.ENABLE_AI==='true'?await this.store.get('reports'):null;
     if(!force && saved && Date.now()-saved.timestamp<5*3600000) return saved;
     if(this.reportTask) return this.reportTask;
     this.reportTask=this.buildReports().finally(()=>{this.reportTask=null;}); return this.reportTask;
@@ -66,6 +67,10 @@ export class Gym {
     const cutoff=Date.now()-5*86400000;
     const recent=rows=>rows.filter(r=>{const d=Date.parse(r.DATE || r.Date || '');return d>=cutoff && d<=Date.now();});
     const inc=recent(income.rows),exp=recent(expense.rows),kpi=financials(inc,exp);
+    if(this.env.ENABLE_AI!=='true'){
+      const locked='AI reports are locked.';
+      return {agent_1_report:locked,agent_2_report:locked,agent_3_report:locked,agent_4_report:locked,kpi,period:'Last 5 days',timestamp:Date.now(),generated_at:new Date().toISOString()};
+    }
     const sanitized=attendance.rows.slice(-500).map(r=>Object.fromEntries(Object.entries(r).filter(([k])=>!/name|phone|email|roll|_row/i.test(k))));
     const [peak,finance]=await Promise.all([
       this.p.ai('Analyze attendance data. Include a line "Peak Time: ...". Explain counts, busiest periods, missing data and operational observations. Do not assume column meanings if ambiguous.',sanitized),

@@ -1,6 +1,6 @@
 import {access} from 'node:fs/promises';
 import {Providers} from './providers.js';
-const required=['ADMIN_PASSWORD','ADMIN_EMAIL','ADMIN_WHATSAPP','GOOGLE_SERVICE_ACCOUNT_FILE','GOOGLE_CLIENT_ID','GOOGLE_CLIENT_SECRET','GMAIL_REFRESH_TOKEN','GEMINI_API_KEY','GEMINI_MODEL','WHATSAPP_ACCESS_TOKEN','WHATSAPP_PHONE_NUMBER_ID','WHATSAPP_API_VERSION'];
+const required=['ADMIN_PASSWORD','ADMIN_EMAIL','ADMIN_WHATSAPP','GOOGLE_SERVICE_ACCOUNT_FILE','GOOGLE_CLIENT_ID','GOOGLE_CLIENT_SECRET','GMAIL_REFRESH_TOKEN',...(process.env.ENABLE_AI==='true'?['GEMINI_API_KEY','GEMINI_MODEL']:[]),'WHATSAPP_ACCESS_TOKEN','WHATSAPP_PHONE_NUMBER_ID','WHATSAPP_API_VERSION'];
 const missing=required.filter(key=>!process.env[key]);
 if(missing.length) {console.log('Missing configuration (values are never printed):\n'+missing.join('\n'));process.exitCode=1;}
 else {

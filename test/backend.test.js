@@ -14,7 +14,7 @@ function fixture(t) {
   t.after(()=>{store.db.close();rmSync(dir,{recursive:true,force:true});});
   const tables={MEMBERS:[],INCOME:[],EXPENSES:[],ATTENDANCE:[],CLASSES:[],PLANS:[]};
   const provider={async rows(kind){return {headers:[],rows:tables[kind]};},async append(kind,row){tables[kind].push({...row,_row:tables[kind].length+2});},async update(kind,num,row){Object.assign(tables[kind].find(r=>r._row===num),row);},async ai(){return 'Peak Time: 18:00\n- Review equipment';},async mail(){},async whatsapp(){}};
-  const env={ADMIN_EMAIL:'admin@example.com',ADMIN_WHATSAPP:'+923001111111',ADMIN_PASSWORD:'test-password-123456789',APP_ORIGIN:'http://localhost:3000'};
+  const env={ENABLE_AI:"true",ADMIN_EMAIL:'admin@example.com',ADMIN_WHATSAPP:'+923001111111',ADMIN_PASSWORD:'test-password-123456789',APP_ORIGIN:'http://localhost:3000'};
   return {store,tables,provider,env,gym:new Gym(provider,store,env)};
 }
 test('calendar month arithmetic clamps month ends and handles leap years',()=>{
@@ -90,4 +90,14 @@ test('public website and signup respect the registration setting',async t=>{
   assert.equal(response.status,201);
   assert.equal((await response.json()).nextPaymentDate,'2026-04-30');
   assert.equal(tables.MEMBERS.length,1);
+});
+
+test('AI stays locked by default while dashboard totals remain available',async t=>{
+  const {gym,env,provider}=fixture(t);
+  delete env.ENABLE_AI;
+  provider.ai=async()=>assert.fail('AI provider called');
+  await assert.rejects(gym.makePlans({}),/locked/);
+  const report=await gym.dashboard(true);
+  assert.ok(report.kpi);
+  assert.match(report.agent_1_report,/locked/);
 });
