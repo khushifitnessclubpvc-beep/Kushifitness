@@ -126,7 +126,7 @@ document.querySelectorAll('[data-gallery]').forEach(button => {
       img.src = '/' + file + '.webp';
       img.alt = label;
       img.className = file;
-      if (!file.startsWith('studio-') || ['studio-0','studio-3'].includes(file)) img.classList.add('mono');
+
       const caption = document.createElement('figcaption');
       caption.textContent = label;
       const open = document.createElement('button');
@@ -249,3 +249,26 @@ if(trainCard){
   addEventListener('resize',riseCard);
 }
 
+
+
+// Standalone pictures toggle on touch or keyboard. Gallery buttons keep their own preview.
+const standalonePhotos = document.querySelectorAll('.hero, .portrait, .visit > img');
+function lightPhoto(target){
+  for(const photo of standalonePhotos){
+    const frame=photo.matches('img')?photo.parentElement:photo;
+    const lit=photo===target&&!frame.classList.contains('photo-lit');
+    frame.classList.toggle('photo-lit',lit);
+    photo.setAttribute('aria-pressed',String(lit));
+  }
+}
+for(const photo of standalonePhotos){
+  photo.tabIndex=0;
+  photo.setAttribute('role','button');
+  photo.setAttribute('aria-pressed','false');
+  photo.setAttribute('aria-label','Toggle color for '+(photo.alt||photo.querySelector('img').alt));
+  photo.addEventListener('keydown',event=>{
+    if(event.key==='Enter'||event.key===' '){event.preventDefault();lightPhoto(photo)}
+  });
+}
+document.addEventListener('click',event=>lightPhoto(event.target.closest('.hero,.portrait,.visit > img')));
+document.addEventListener('keydown',event=>{if(event.key==='Escape')lightPhoto(null)});

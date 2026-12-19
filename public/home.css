@@ -276,7 +276,7 @@ footer strong{text-transform:uppercase;color:#be410c;font-size:12px;letter-spaci
 
 }
 .club-photo{filter:none}
-#photos .mono,.club-photo[src="/club-8.webp"]{filter:grayscale(1) contrast(1.06)}
+
 #photos figure{isolation:isolate}
 #photos figcaption{z-index:1}
 #photos img[class^="club-"],.club-photo[src="/club-8.webp"]{object-position:50% 90%;clip-path:inset(13% 0 0);scale:1.35;transform-origin:center bottom}
@@ -313,7 +313,7 @@ footer strong{text-transform:uppercase;color:#be410c;font-size:12px;letter-spaci
 #zoom .close{right:3vw;top:3vh;background:var(--orange);color:white}
 #peek img,#zoom img{width:100%;height:100%;object-fit:contain;animation:photo-in .25s ease-out}
 #zoom img{height:calc(100% - 78px);cursor:zoom-out}
-#zoom .mono,#peek .mono{filter:grayscale(1)}
+
 .photo-bar{display:flex;align-items:center;justify-content:center;gap:20px;color:var(--ink);margin-top:14px;font-size:14px;text-align:center}
 .photo-bar button{flex:none;box-shadow:0 3px 18px #64280018;font-size:23px}
 @keyframes photo-in{from{opacity:.2;transform:scale(.92)}}
@@ -336,7 +336,7 @@ nav [aria-current=page]{color:#d3460b}
 .portrait,.visit,.room{margin:0;position:relative;border-radius:var(--radius);overflow:hidden;width:100%;animation:photo-in .7s ease-out}
 .portrait{height:clamp(500px,70svh,880px);background:#eee}
 .portrait img,.room,.visit img{width:100%;height:100%;object-fit:cover}
-.portrait img{object-position:50% 22%;filter:grayscale(1) contrast(1.04)}
+.portrait img{object-position:50% 22%}
 .portrait figcaption{position:absolute;bottom:6%;left:0;padding:13px 26px 13px 5%;background:var(--orange);color:white;border-radius:0 40px 40px 0;font:26px var(--display);text-transform:uppercase}
 .portrait span{font:600 14px DM,sans-serif;text-transform:none;margin-left:12px}
 .second{padding-top:6vw;border-top:1px solid #e9dfd7}
@@ -493,3 +493,19 @@ body,#about,#viewer{
 .rep-loader.loaded{transform:translateY(-101%);pointer-events:none}
 @media(prefers-reduced-motion:reduce){.rep-loader.loaded{display:none}}
 
+
+
+/* Public photographs only. Enlarged views already represent an explicit selection. */
+:is(.hero,.snapshots,.training-card,.club-grid button,.portrait,.visit,#photos figure) > img {
+  filter: grayscale(1) brightness(.52);
+  transition: filter .38s ease, transform .75s cubic-bezier(.2,.7,.3,1);
+}
+:is(.hero,.snapshots,.training-card,.club-grid button,.portrait,.visit,#photos figure):is(.photo-lit,:active,:focus-visible,:has(>button:focus-visible)) > img {
+  filter: none;
+}
+@media (hover:hover) {
+  :is(.hero,.snapshots,.training-card,.club-grid button,.portrait,.visit,#photos figure):hover > img {filter:none}
+}
+@media (prefers-reduced-motion:reduce) {
+  :is(.hero,.snapshots,.training-card,.club-grid button,.portrait,.visit,#photos figure) > img {transition:none}
+}
