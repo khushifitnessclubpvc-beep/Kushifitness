@@ -1,0 +1,8 @@
+async function previewRequest(url,options={}){
+ if(options.method&&options.method!=='GET')return Response.json({error:'Read-only demo. No changes were saved.'},{status:403});
+ const members=[{"full_name":"Sample Ayesha","email":"demo0@example.org","member_number":10001,"created_at":"2026-12-01","updated_at":"2026-12-18","portal_state":{"settings":{"goal":"Strength","days":[0,2,4],"minutes":45},"week":[{"focus":"Upper body","items":[["Bench press",3,10]],"meals":[["Lunch","Chicken pulao"]]}],"visits":["2026-12-17"],"foods":{"2026-12-17":[{"food":"Egg","kcal":75}]}}},{"full_name":"Sample Ali","email":"demo1@example.org","member_number":10002,"created_at":"2026-12-01","updated_at":"2026-12-18","portal_state":{"settings":{"goal":"Strength","days":[0,2,4],"minutes":45},"week":[{"focus":"Upper body","items":[["Bench press",3,10]],"meals":[["Lunch","Chicken pulao"]]}],"visits":["2026-12-17"],"foods":{"2026-12-17":[{"food":"Egg","kcal":75}]}}}];
+ if(url==='/api/dashboard-data')return Response.json({"agent_1_report":"Peak Time: 18:00","agent_2_report":"Illustrative data only. No club finances are connected.","agent_3_report":"Review check-ins and class bookings.","agent_4_report":"AI reports are locked.","kpi":{"margin":0}});
+ if(url==='/api/portal-members')return Response.json(members);
+ if(url.startsWith('/api/portal-members/'))return Response.json(members.find(p=>url.endsWith('/'+p.member_number)));
+ return Response.json([]);
+}

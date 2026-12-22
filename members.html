@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My fitness · Khushi Fitness Club</title>
+<link rel="icon" href="khushi-logo.svg"><link rel="stylesheet" href="systems.css"><link rel="stylesheet" href="members.css">
+<script defer src="members.js"></script></head>
+<body data-system="member">
+<div class="rep-loader" role="status" aria-label="Loading Khushi Fitness" hidden>
+ <img src="khushi-logo.svg" alt="Khushi Fitness Club" width="164" height="164">
+ <div class="load-track" aria-hidden="true"><div class="load-fill"></div>
+ <svg viewBox="0 0 80 80" class="rolling-weight">
+  <g fill="white">
+   <rect x="5" y="36" width="70" height="8" rx="4"/>
+   <rect x="17" y="16" width="11" height="48" rx="4"/>
+   <rect x="52" y="16" width="11" height="48" rx="4"/>
+   <rect x="7" y="25" width="7" height="30" rx="3"/>
+   <rect x="66" y="25" width="7" height="30" rx="3"/>
+  </g>
+  <path stroke="#ff591c" opacity=".6" stroke-width="1.4" d="M34 37v6m4-6v6m4-6v6m4-6v6"/>
+ </svg></div>
+</div>
+<script>
+{
+ const loader=document.querySelector('.rep-loader');
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const start=performance.now();
+ let ready=false,finish=0,from=0;
+ loader.hidden=false;
+ window.addEventListener('load',()=>{ready=true},{once:true});
+ window.addEventListener('pageshow',event=>{if(event.persisted)loader.remove()});
+ function animateLoad(now){
+   if(!loader.isConnected)return;
+   const elapsed=Math.max(0,now-start);
+   let progress=.92*(1-Math.exp(-elapsed/1100));
+   if(!finish && ((ready && elapsed>=1700)||elapsed>=7400)){
+     finish=now;
+     from=progress;
+   }
+   if(finish)progress=from+(1-from)*(1-Math.pow(1-Math.min(1,(now-finish)/420),2));
+   loader.style.setProperty('--progress',reduced?0.5:progress);
+   if((reduced && ready)||progress>=1){
+     loader.classList.add('loaded');
+     setTimeout(()=>loader.remove(),reduced?0:460);
+   }else requestAnimationFrame(animateLoad);
+ }
+ requestAnimationFrame(animateLoad);
+}
+</script>
+<header class="sys-header"><a class="sys-brand" href="index.html"><span><img src="khushi-logo.svg" alt=""></span>Khushi Fitness</a>
+<nav><a href="contact.html">Contact club</a><button id="out" hidden>Sign out</button></nav></header>
+<main>
+<div class="portal-tools"><button id="guideButton" class="edit">How to use the portal</button><span id="sync" role="status"></span></div>
+<dialog id="guide" aria-labelledby="guideTitle"><div class="sys-overline">Member guide</div><h2 id="guideTitle">Your first week</h2>
+<ol>
+<li><b>Sign in.</b> In the demo, choose a nickname and use sample details. On a connected account, verify your email once, then sign in with your password. Your member number appears beside your profile.</li>
+<li><b>Build your week.</b> Add your name and email, goals, equipment, days, session times and meal preferences. Review each day before saving.</li>
+<li><b>Check in.</b> Tap Check in today once per gym day. Orange dates mark visits. Use the arrows to change months and select a date to see its log. Your streak counts consecutive days.</li>
+<li><b>Log food.</b> Pick a date, enter the food and calories, and add it. Remove an entry to correct it.</li>
+<li><b>Follow your plans.</b> Select a weekday under My plans. Check off completed exercises and meals. Edit workout or Edit meals changes that weekday every week. Meal checkboxes don’t add calories.</li>
+<li><b>Make changes.</b> Edit preferences to rebuild your schedule. Expert plans are locked for now. You can still customize each training day.</li>
+<li><b>Sign out</b> on shared devices. Demo profiles stay in this browser and can be reopened by nickname.</li>
+</ol><button class="primary" id="closeGuide">Got it</button></dialog>
+<section id="login">
+<div><div class="sys-overline">Member portal</div><h1>Your daily<br><em>routine.</em></h1>
+<p>Build your training week, choose meals and track every visit.</p>
+<form id="signin" hidden><label for="nickname">Demo nickname · Use sample details only</label><input id="nickname" maxlength="36" required placeholder="Choose a nickname" autocomplete="off" pattern=".*\S.*">
+<div id="credentials" hidden>
+<label id="passLabel" for="pass">Password</label><input type="password" id="pass" autocomplete="current-password" required disabled maxlength="128">
+<div id="confirmWrap" hidden><small id="rules">Use at least 8 characters with an uppercase letter, a lowercase letter, a number and a symbol.</small>
+<label for="repeatPass">Confirm password</label><input type="password" id="repeatPass" autocomplete="new-password" required disabled maxlength="128" aria-describedby="rules"></div></div>
+<button type="submit" class="primary">Sign in to preview ↗</button></form>
+<div id="accountActions" hidden><button id="switchMode">Create account</button><button id="forgot">Forgot password?</button><button id="resend" hidden>Resend verification</button></div>
+<p role="status" id="loginMessage"></p><small id="loginNote" hidden>Local demo only. Your profile stays signed in on this browser. Anyone on this device can reopen it by name. Use sample information.</small></div>
+<img src="sprint.webp" alt="Athlete training in orange"></section>
+<section id="portal" hidden>
+<div class="sys-heading"><div><div class="sys-overline"><span id="memberId">Member portal</span></div><h1>Hi, <em id="person"></em></h1></div>
+<div class="date" id="date"></div></div>
+<nav class="tabs"><a href="#attendance">Attendance</a><a href="#calories">Calories</a><a href="#plans">My plans</a></nav>
+<div class="stats"><div><span>Current streak</span><strong id="streak"></strong></div><div><span>Visits this month</span><strong id="visits"></strong></div><div><span>Calories today</span><strong id="total"></strong></div><button id="checkin" class="primary">Check in today ↗</button></div>
+<p id="status" role="status"></p>
+<div class="cards">
+<section id="attendance" class="card"><h2>Attendance</h2><div class="month"><button id="prev" aria-label="Previous month">←</button><b id="month"></b><button id="next" aria-label="Next month">→</button></div>
+<div id="calendar"></div><small><i></i> Checked in · Outline marks today</small><p id="dayinfo" aria-live="polite"></p></section>
+<section id="calories" class="card"><h2>Calorie log</h2>
+<label for="logdate">Day</label><input id="logdate" type="date" required>
+<form id="meal"><label>Food or drink<input id="food" required maxlength="70" placeholder="e.g. Chicken sandwich" pattern=".*\S.*"></label>
+<label>Calories (kcal)<input id="energy" type="number" min="1" required max="99999" placeholder="350"></label>
+<button class="primary">Add to log +</button></form>
+<div class="subtotal"><b>Daily total</b><b id="subtotal"></b></div>
+<ul id="items"></ul></section>
+</div>
+<section id="plans">
+<div class="plan-top"><div><div class="sys-overline">Your weekly routine</div><h2>My <em>plans.</em></h2></div><button id="preferences" class="edit">Edit preferences</button></div>
+<p id="summary"></p>
+<div class="coach"><div><strong>Want a coach’s input?</strong><p>Expert plans are locked for now. Your personal schedule is still editable.</p></div><button id="expert" disabled style="cursor:not-allowed;opacity:.65" class="primary">Get expert plan made</button></div>
+<div id="week"></div>
+<div class="cards">
+<section class="card"><img src="studio-7.webp" alt="Dumbbell training"><div class="plan-top"><h2 id="focus"></h2><button class="edit" id="editWorkout">Edit workout</button></div><p id="slot"></p><div id="workout"></div></section>
+<section class="card"><img src="studio-8.webp" alt="Open training floor"><div class="plan-top"><h2>Diet plan</h2><button class="edit" id="editMeals">Edit meals</button></div><p id="menuType"></p><div id="diet"></div><a href="#calories">Log calories separately ↑</a></section></div>
+</section>
+<dialog id="setup" aria-labelledby="stepTitle">
+<form id="questions">
+<div class="sys-overline" id="stepCount"></div><progress id="steps" max="4" value="1"></progress>
+<h2 id="stepTitle"></h2>
+<div class="step">
+<div class="identity"><label>Full name<input id="fullName" maxlength="100" autocomplete="name" pattern=".*\S.*" required></label><label>Email address<input id="email" type="email" maxlength="254" autocomplete="email" placeholder="member@example.com" required></label></div><small id="identityHint"></small>
+<label>My main goal<select id="goal"><option>Build muscle</option><option>Build strength</option><option>General fitness</option><option>Improve stamina</option></select></label>
+<label>Training experience<select id="level"><option>Beginner</option><option>Intermediate</option><option>Experienced</option></select></label>
+<label>Equipment<select id="gear"><option>Full gym</option><option>Dumbbells only</option><option>Bodyweight only</option></select></label>
+
+</div>
+<div class="step">
+<label>Workout split<select id="split"><option>Full body</option><option>Bro split</option><option>Five-day muscle split</option><option>Push / pull / legs</option><option>Upper / lower</option><option>Custom</option></select></label>
+<p id="hint"></p><div id="days"></div>
+<div class="pair"><label>Arrival time<input type="time" id="time" required></label><label>Minutes per visit<input type="number" id="minutes" min="10" max="240" required></label></div>
+</div>
+<div class="step">
+<label>Food style<select id="style"><option>Pakistani</option><option>Pakistani & international</option><option>International</option></select></label>
+<label>Diet preference<select id="preference"><option>Omnivore</option><option>Chicken & fish</option><option>Vegetarian</option><option>Vegan</option></select></label>
+<label>Meals per day<select id="mealCount"><option>3</option><option>4</option><option>5</option></select></label>
+<label>Foods to avoid, separated by commas<input id="avoid" maxlength="180" placeholder="e.g. eggs, milk, fish"></label>
+<small>Suggestions filter listed ingredients only. Check recipes for allergens. These are meal ideas, not a medical diet.</small>
+</div>
+<div class="step"><p>Choose a focus for each day. Edit individual exercises and meals from My plans after saving.</p><div id="review"></div><p id="replaceNote"></p></div>
+<div id="problem" role="alert"></div>
+<div class="actions"><button type="button" id="back">Back</button><button type="submit" id="continue" class="primary">Continue →</button></div>
+</form></dialog>
+<dialog id="editor" aria-labelledby="editTitle"><form id="editForm">
+<div class="sys-overline" id="editDay"></div><h2 id="editTitle"></h2>
+<div id="schedule"><label>Workout name<input id="routine" maxlength="48"></label>
+<div class="pair"><label>Arrival<input id="arrival" type="time"></label><label>Minutes<input id="duration" type="number" min="10" max="240"></label></div>
+<label class="rest"><input type="checkbox" id="rest"> Rest day</label></div>
+<div id="rows"></div><button type="button" id="addRow">+ Add exercise</button>
+<div class="actions"><button type="button" id="cancel">Cancel</button><button class="primary">Save day</button></div>
+</form></dialog>
+<p class="note">Demo progress stays in this browser. Use sample details only.</p>
+</section>
+</main>
+<footer class="sys-footer"><a class="sys-brand" href="index.html"><span><img src="khushi-logo.svg" alt=""></span>Khushi Fitness</a><a href="index.html#visit">Third floor · Ozone Heights · Parkview City</a><a href="contact.html">Contact us ↗</a></footer>
+</body></html>
