@@ -16,7 +16,8 @@ export function app(gym,env=process.env) {
     res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('X-Frame-Options','DENY');res.setHeader('Cache-Control','no-store');res.setHeader('Referrer-Policy','no-referrer');
     const send=(status,body)=>{res.writeHead(status,{'Content-Type':'application/json; charset=utf-8'});res.end(JSON.stringify(body));};
     try {
-      const path=new URL(req.url,'http://localhost').pathname;
+      const requested=new URL(req.url,'http://localhost').pathname;
+      const path=requested==='/admin'?'/':requested;
       if(req.method==='GET') {
         if(path==='/api/member-config'){
           const url=env.SUPABASE_URL?.trim(),key=env.SUPABASE_PUBLISHABLE_KEY?.trim();
@@ -64,6 +65,10 @@ export function app(gym,env=process.env) {
       }
       const expected='Basic '+Buffer.from(`${env.ADMIN_USER||'admin'}:${env.ADMIN_PASSWORD}`).toString('base64');
       const publicPage = req.method==='GET' && path==='/signup'; const publicSignup = req.method==='POST' && path==='/api/signup' && env.ENABLE_PUBLIC_SIGNUP==='true'; if(!publicPage && !publicSignup && !same(req.headers.authorization||'',expected)) {res.setHeader('WWW-Authenticate','Basic realm="Khushi Fitness", charset="UTF-8"'); return send(401,{error:'Sign in required'});}
+      if(env.PORTAL_ONLY==='true' && path.startsWith('/api/') && !/^\/api\/portal-members(?:\/\d{1,16})?$/.test(path)){
+        if(path==='/api/plans')return send(403,{error:'AI plans are locked'});
+        return send(503,{error:'Google Sheets operations are offline. The Supabase member directory is available.'});
+      }
       if(!['GET','POST'].includes(req.method)) return send(405,{error:'Method not allowed'});
       if(req.method==='POST') {
         if(req.headers.origin && req.headers.origin!==env.APP_ORIGIN) return send(403,{error:'Origin not allowed'});
@@ -80,6 +85,10 @@ export function app(gym,env=process.env) {
         if(path==='/' || path==='/manage' || path==='/attendance' || path==='/signup') {
           const file=path==='/'?'dashboard.html':path==='/signup'?'signup.html':path==='/attendance'?'attendance.html':'manage.html';
           let html=await readFile(new URL(`../public/${file}`,import.meta.url),'utf8');
+          if(env.PORTAL_ONLY==='true' && !publicPage){
+            html=html.replace('<div class="sys-heading">','<p role="status">Member directory available with Supabase. Google Sheets operations and automated reports are offline.</p><div class="sys-heading">')
+              .replace('CONNECTION ERROR','SHEETS OFFLINE');
+          }
           if(publicPage && env.ENABLE_PUBLIC_SIGNUP!=='true') {
             html=html.replace('data-signup="open"', 'data-signup="preview"');
           }

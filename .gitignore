@@ -13,3 +13,5 @@ Gym Agent.json
 *.pem
 .git/
 .vercel/
+
+dist/

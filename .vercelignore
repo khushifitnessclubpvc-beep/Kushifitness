@@ -1,0 +1,14 @@
+.env*
+credentials/
+data/
+*.xlsx
+*.sqlite*
+*.db
+*.log
+*.pem
+Gym Agent.json
+brand_update.py
+dist/
+test/
+supabase/
+.git/
